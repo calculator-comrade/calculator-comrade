@@ -322,8 +322,9 @@ workflow also copies the deployment-only workflow from
 The destination's GitHub Pages source must be set to **GitHub Actions**;
 its workflow uploads `site/` as the Pages artifact without rebuilding it.
 
-The source repository requires the `PAGES_DEPLOY_KEY` Actions secret: a private
-SSH key whose public counterpart is a write-enabled deploy key on the
+The source repository requires a `pages-deployment` environment restricted to
+the `master` branch. The environment must contain the `PAGES_DEPLOY_KEY` secret:
+a private SSH key whose public counterpart is a write-enabled deploy key on the
 destination repository only. The destination must be empty or have a `master`
 branch (set as its default). Do not edit generated site files in the destination.
 The shared page metadata and route paths are defined in
