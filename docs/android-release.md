@@ -8,7 +8,7 @@ an **upload key**, not the key Google Play uses to sign APKs delivered to users.
    **Upload key certificate** listed in Play Console (not App signing certificate).
 2. Copy `android/keystore.properties.example` to `android/keystore.properties`.
    Fill in the keystore/certificate paths and key alias. For passwords, use
-   environment-variable references (recommended):
+   environment-variable references:
 
    ```properties
    storePassword=${env:CC_ANDROID_STORE_PASSWORD}
@@ -16,7 +16,7 @@ an **upload key**, not the key Google Play uses to sign APKs delivered to users.
    ```
 
    Both Gradle and the npm release script resolve these references from their
-   process environment. Literal passwords remain supported for compatibility.
+   process environment. Literal passwords are not supported.
    A standard `.properties` file does *not* interpolate environment variables
    without this project-specific handling. The local file is Git-ignored; on
    Linux use `chmod 600 android/keystore.properties`.
@@ -31,13 +31,6 @@ an **upload key**, not the key Google Play uses to sign APKs delivered to users.
    export CC_ANDROID_STORE_PASSWORD
    read -rsp 'Key password: ' CC_ANDROID_KEY_PASSWORD; echo
    export CC_ANDROID_KEY_PASSWORD
-   ```
-
-   For PowerShell (Windows), use:
-
-   ```powershell
-   $env:CC_ANDROID_STORE_PASSWORD = Read-Host 'Keystore password'
-   $env:CC_ANDROID_KEY_PASSWORD = Read-Host 'Key password'
    ```
 
    For an interactive build you may leave both variables unset; the command
@@ -81,19 +74,23 @@ npm run build:android:aab
 ```
 
 If `${env:...}` signing variables are already set, their values are used without
-prompting. Otherwise, in an interactive terminal the command asks **only for
-missing passwords**, with no password echo; if both properties reference the
-same variable, it is requested just once. The input is passed only in the
-child builder's environment and does not modify the parent shell.
+prompting. Otherwise, after frontend preparation, the command asks **only for
+missing passwords** in an interactive terminal, with no password echo; if both
+properties reference the same variable, it is requested just once. The parent
+shell is not modified.
 
-In CI/CD, where no interactive terminal is available, missing signing variables
-cause a clear error instead of waiting for input. Literal passwords in the
-properties file remain supported for compatibility, but are discouraged.
+In CI/CD, use this release command directly with the required signing variables.
+Missing signing variables cause a clear error instead of waiting for input.
+The configured signing variables are removed from the environment passed to
+frontend preparation (`npm run sync:android`) and signature verification, even
+when supplied in advance. Only the Gradle release invocation receives them;
+it uses `--no-daemon` to avoid reusing a persistent Gradle daemon.
 
-Secrets are never passed as command-line arguments. As with any environment
-variables, they remain available to the build process (and potentially other
-processes with sufficient privileges); use a trusted environment and avoid
-logging its variables. Press Ctrl+C or Escape to cancel interactive input.
+Secrets are never passed as command-line arguments. This limits inheritance
+of signing variables, not access by untrusted local code or Gradle plugins.
+Use trusted build tools and avoid logging environment variables. Press Ctrl+C
+or Escape to cancel interactive input. For `start:android`, prefer interactive
+password entry rather than exporting signing variables to the entire workflow.
 
 ## Isolated frontend build output
 

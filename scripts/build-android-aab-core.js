@@ -15,22 +15,22 @@ function fail(message) {
     throw new Error(message);
 }
 
-function run(command, args, options = {}) {
+function run(command, args, env, options = {}) {
     const child = spawnSync(command, args, {
         cwd: projectRoot,
         stdio: "inherit",
-        env: process.env,
+        env,
         ...options,
     });
     if (child.error) fail(`${command}: ${child.error.message}`);
     if (child.status !== 0) fail(`${command} failed (exit code ${child.status ?? "unknown"})`);
 }
 
-function capture(command, args) {
+function capture(command, args, env) {
     const child = spawnSync(command, args, {
         cwd: projectRoot,
         encoding: "utf8",
-        env: { ...process.env, LC_ALL: "C" },
+        env: { ...env, LC_ALL: "C" },
     });
     if (child.error) fail(`${command}: ${child.error.message}`);
     if (child.status !== 0) fail(`${command}: ${child.stderr?.trim() || "failed"}`);
@@ -49,17 +49,14 @@ function readProperties(path) {
     return props;
 }
 
-function checkSigningSecret(name, props) {
-    const value = props.get(name);
-    if (!value) fail(`Missing '${name}' in android/keystore.properties`);
-    const match = /^\$\{env:([A-Za-z_][A-Za-z0-9_]*)\}$/.exec(value);
-    if (match) {
-        if (!process.env[match[1]]) {
-            fail(`Environment variable '${match[1]}' for '${name}' is not set`);
-        }
-    } else if (value.startsWith("${env:")) {
-        fail(`Invalid environment reference for '${name}' in android/keystore.properties`);
+function signingVariables(props) {
+    const variables = new Map();
+    for (const name of ["storePassword", "keyPassword"]) {
+        const match = /^\$\{env:([A-Za-z_][A-Za-z0-9_]*)\}$/.exec(props.get(name) ?? "");
+        if (!match) fail(`Use an environment reference for '${name}' in android/keystore.properties`);
+        if (!variables.has(match[1])) variables.set(match[1], name);
     }
+    return variables;
 }
 
 function propertyPath(name, props) {
@@ -86,7 +83,7 @@ function sha256Fingerprint(output, origin) {
     return match[1].replaceAll(":", "").toUpperCase();
 }
 
-try {
+export async function buildAndroidAab(signingEnvironment) {
     if (!existsSync(propertiesFile)) {
         fail("Missing android/keystore.properties. See android/keystore.properties.example and docs/android-release.md");
     }
@@ -94,8 +91,14 @@ try {
     for (const name of ["storeFile", "storePassword", "keyAlias", "keyPassword", "uploadCertificate"]) {
         if (!properties.get(name)) fail(`Missing '${name}' in android/keystore.properties`);
     }
-    checkSigningSecret("storePassword", properties);
-    checkSigningSecret("keyPassword", properties);
+    const variables = signingVariables(properties);
+    const buildEnv = { ...process.env };
+    for (const name of Object.keys(buildEnv)) {
+        if (variables.has(name) || (process.platform === "win32" &&
+            [...variables.keys()].some(variable => variable.toUpperCase() === name.toUpperCase()))) {
+            delete buildEnv[name];
+        }
+    }
     const keystore = propertyPath("storeFile", properties);
     const expectedCertificate = propertyPath("uploadCertificate", properties);
     if (keystore === expectedCertificate) fail("Keystore and certificate cannot be the same file");
@@ -137,7 +140,7 @@ try {
     console.log(`Using JAVA_HOME: ${javaHome}`);
 
     const expectedFingerprint = sha256Fingerprint(
-        capture(keytool, ["-printcert", "-file", expectedCertificate]),
+        capture(keytool, ["-printcert", "-file", expectedCertificate], buildEnv),
         basename(expectedCertificate),
     );
     console.log(`Building Calculator Comrade ${versionName} (${versionCode}) for Google Play...`);
@@ -145,32 +148,38 @@ try {
     // avoids Windows .cmd execution pitfalls and does not require a shell.
     const npmCli = process.env.npm_execpath;
     if (npmCli && existsSync(npmCli)) {
-        run(process.execPath, [npmCli, "run", "sync:android"]);
+        run(process.execPath, [npmCli, "run", "sync:android"], buildEnv);
     } else if (process.platform === "win32") {
-        run(process.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", "npm.cmd run sync:android"]);
+        run(process.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", "npm.cmd run sync:android"], buildEnv);
     } else {
-        run("npm", ["run", "sync:android"]);
+        run("npm", ["run", "sync:android"], buildEnv);
     }
 
     // Remove previous outputs so stale artifacts cannot pass release verification.
     rmSync(bundlePath, { force: true });
     rmSync(mappingFile, { force: true });
-    if (process.platform === "win32") {
-        // Batch wrappers require cmd.exe; the command is constant, not user input.
-        run(process.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", "gradlew.bat :app:bundleRelease"], {
-            cwd: androidDir,
-        });
-    } else {
-        run("./gradlew", [":app:bundleRelease"], { cwd: androidDir });
+    // Collect passwords only after frontend preparation, and pass them only to Gradle.
+    const signingEnv = await signingEnvironment(variables, buildEnv);
+    try {
+        if (process.platform === "win32") {
+            // Batch wrappers require cmd.exe; the command is constant, not user input.
+            run(process.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", "gradlew.bat --no-daemon :app:bundleRelease"], signingEnv, {
+                cwd: androidDir,
+            });
+        } else {
+            run("./gradlew", ["--no-daemon", ":app:bundleRelease"], signingEnv, { cwd: androidDir });
+        }
+    } finally {
+        for (const variable of variables.keys()) delete signingEnv[variable];
     }
     if (!existsSync(bundlePath) || statSync(bundlePath).size === 0) fail("Gradle did not produce a release AAB");
     if (!existsSync(mappingFile) || statSync(mappingFile).size === 0) {
         fail("R8 did not produce mapping.txt; check release minification in android/app/build.gradle");
     }
 
-    run(jarsigner, ["-verify", bundlePath]);
+    run(jarsigner, ["-verify", bundlePath], buildEnv);
     const signedFingerprint = sha256Fingerprint(
-        capture(keytool, ["-printcert", "-jarfile", bundlePath]),
+        capture(keytool, ["-printcert", "-jarfile", bundlePath], buildEnv),
         basename(bundlePath),
     );
     if (signedFingerprint !== expectedFingerprint) {
@@ -186,7 +195,4 @@ try {
     console.log(`Version: ${versionName}; versionCode: ${versionCode}; applicationId: ${applicationId}`);
     console.log(`Upload certificate SHA-256: ${signedFingerprint}`);
     console.log(`AAB file SHA-256: ${sha}`);
-} catch (error) {
-    console.error(`\nAndroid release build failed: ${error.message}`);
-    process.exitCode = 1;
 }

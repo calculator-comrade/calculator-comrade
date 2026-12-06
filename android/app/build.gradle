@@ -27,11 +27,8 @@ if (releaseSigningFile.isFile()) {
                 throw new GradleException("Environment variable '${envName}' for '${name}' is not set")
             }
             resolvedSigningPasswords[name] = secret ?: ''
-        } else if (raw.startsWith('${env:')) {
-            throw new GradleException("Invalid environment reference for '${name}' in ${releaseSigningFile}")
         } else {
-            // Keep literal values supported for existing local configurations.
-            resolvedSigningPasswords[name] = raw
+            throw new GradleException("Use an environment reference for '${name}' in ${releaseSigningFile}")
         }
     }
     if (!rootProject.file(releaseSigning.getProperty('storeFile')).isFile()) {
