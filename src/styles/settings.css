@@ -128,7 +128,12 @@
             transform 120ms ease;
 }
 
-.settings-dialog__back-button:hover,
+@media (hover: hover) and (pointer: fine) {
+    .settings-dialog__back-button:hover {
+        background: var(--settings-back-button-hover-background);
+    }
+}
+
 .settings-dialog__back-button:focus-visible {
     background: var(--settings-back-button-hover-background);
 }
@@ -269,9 +274,17 @@
     cursor: pointer;
 }
 
-.settings-row--switch:hover,
-.settings-row--switch:focus-within,
-.settings-row--link:hover,
+@media (hover: hover) and (pointer: fine) {
+    .settings-row--switch:hover,
+    .settings-row--link:hover {
+        background: var(--settings-row-hover-background);
+    }
+}
+
+.settings-row--switch:focus-within {
+    background: var(--settings-row-hover-background);
+}
+
 .settings-row--link:focus-visible {
     background: var(--settings-row-hover-background);
 }

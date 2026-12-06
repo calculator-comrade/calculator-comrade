@@ -157,6 +157,12 @@ export function SettingsDialog({
         action();
     };
 
+    const runDeferredWithTapFeedback = (action: () => void) => {
+        runWithTapFeedback(() => {
+            window.setTimeout(action, 0);
+        });
+    };
+
     return (
         <div className="settings-dialog-backdrop" role="presentation">
             <section
@@ -209,15 +215,15 @@ export function SettingsDialog({
                     <div className="settings-group" aria-label="Documents">
                         <SettingLink
                             title="License"
-                            onClick={() => runWithTapFeedback(appActions.openLicense)}
+                            onClick={() => runDeferredWithTapFeedback(appActions.openLicense)}
                         />
                         <SettingLink
                             title="Privacy Policy"
-                            onClick={() => runWithTapFeedback(appActions.openPrivacyPolicy)}
+                            onClick={() => runDeferredWithTapFeedback(appActions.openPrivacyPolicy)}
                         />
                         <SettingLink
                             title="Terms of Use"
-                            onClick={() => runWithTapFeedback(appActions.openTermsOfUse)}
+                            onClick={() => runDeferredWithTapFeedback(appActions.openTermsOfUse)}
                         />
                     </div>
 
