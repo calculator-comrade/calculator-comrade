@@ -115,7 +115,7 @@ function releaseArtifacts() {
     const stem = `calculator-comrade-${versionName}-${versionCode}`;
     return {
         bundle: join(projectRoot, "artifacts", "android", `${stem}.aab`),
-        apk: join(projectRoot, "artifacts", "android", `${stem}.apk`),
+        apk: join(projectRoot, "artifacts", "android", `${stem}-debug-signed.apk`),
         applicationId,
     };
 }

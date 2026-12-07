@@ -67,7 +67,7 @@ try {
     const outputDir = dirname(bundle);
     const stem = basename(bundle).replace(/\.aab$/i, "");
     const apks = join(outputDir, `${stem}.apks`);
-    const apk = join(outputDir, `${stem}.apk`);
+    const apk = join(outputDir, `${stem}-debug-signed.apk`);
     console.log(`Input:      ${relative(projectRoot, bundle)}`);
     console.log(`Bundletool: ${bundletool}`);
     console.log("Signing:    local debug key (not Google Play app signing key)");

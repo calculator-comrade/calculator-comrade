@@ -239,16 +239,17 @@ For an input `calculator-comrade-VERSION-CODE.aab`, the command writes:
 
 ```text
 artifacts/android/calculator-comrade-VERSION-CODE.apks
-artifacts/android/calculator-comrade-VERSION-CODE.apk
+artifacts/android/calculator-comrade-VERSION-CODE-debug-signed.apk
 ```
 
 The APK is a **universal APK** generated from the release AAB through bundletool,
 so it contains the same R8-optimized native code. bundletool automatically signs
 it with a **debug key**, since no release signing information is provided.
+The `-debug-signed.apk` suffix distinguishes this test APK from distributable APKs.
 No upload-keystore passwords are requested. Install it with:
 
 ```bash
-adb install -r artifacts/android/calculator-comrade-VERSION-CODE.apk
+adb install -r artifacts/android/calculator-comrade-VERSION-CODE-debug-signed.apk
 ```
 
 An APK with this debug signature **cannot update** a Google Play installation
