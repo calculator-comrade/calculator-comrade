@@ -51,10 +51,22 @@ Thumbs.db
 
 *.js.symbols
 
-# Release signing and output
+# Private keys and local signing configuration
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pkcs12
+*.key
+*.pem
+id_rsa
+id_ed25519
+calculator-comrade-pages-deploy
 android/keystore.properties
+
+# Release output
+*.apk
+*.aab
 artifacts/
 
 # Capacitor
