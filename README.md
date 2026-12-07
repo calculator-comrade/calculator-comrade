@@ -9,7 +9,10 @@ The calculator engine is developed as our separate open-source library
 [calculator-comrade-lib](https://github.com/calculator-comrade/calculator-comrade-lib).
 
 This repository contains the product/application layer built around that
-library.
+library. The library sources are included as a Git submodule at
+`calculator-comrade-lib/`, pinned to a specific commit. Application builds
+currently use the prebuilt WebAssembly assets in `public/wasm/`; they do not
+require the C++ or Emscripten toolchain.
 
 ## License
 

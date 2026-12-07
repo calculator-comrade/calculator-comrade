@@ -4,7 +4,21 @@ A short checklist for developing, testing, and releasing Calculator Comrade.
 For platform-specific setup and signing details, see the main [README](README.md)
 and [Android build guide](docs/android-release.md).
 
-## 1. Install dependencies
+## 1. Clone the repository and install dependencies
+
+Clone the repository with its submodules:
+
+```bash
+git clone --recurse-submodules https://github.com/calculator-comrade/calculator-comrade.git
+cd calculator-comrade
+```
+
+For an existing checkout, initialize or update the submodules to their
+recorded commits:
+
+```bash
+git submodule update --init --recursive
+```
 
 Use **Node.js 24 or newer** and install the versions from the lockfile:
 

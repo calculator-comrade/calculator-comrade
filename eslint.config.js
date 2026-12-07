@@ -9,6 +9,7 @@ export default defineConfig([
   globalIgnores([
     'dist',
     'src-tauri/target',
+    'calculator-comrade-lib/',
 
     'android/build',
     'android/app/build',
