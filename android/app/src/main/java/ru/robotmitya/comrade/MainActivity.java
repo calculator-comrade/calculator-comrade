@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.webkit.WebView;
 
+import androidx.activity.EdgeToEdge;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
@@ -25,6 +26,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AndroidCalculatorStorePlugin.class);
 
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
 
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
 

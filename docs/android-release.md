@@ -113,10 +113,11 @@ is set and that `java`, `javac`, `keytool` and `jarsigner` are present, then
 passes that JDK to Gradle and other child processes. The same release
 command uses this setting in both local and CI/CD builds.
 
-The project's current Gradle Wrapper is **8.14.3** and Android Gradle Plugin is
-**8.13.0**, matching Capacitor 8's recommended configuration. JDK **21** is a
-known working choice for this project; do not point `JAVA_HOME` at an
-incompatible newer runtime (for example Java 25 with Gradle 8.14.3).
+The project uses Capacitor 9, Gradle Wrapper **9.8.2**, Android Gradle Plugin
+**9.4.1**, and Android SDK **37** (minimum API **26**). Use JDK **21** for
+Android builds and Android Studio **2026.1.4** or newer when using the IDE.
+The Gradle distribution is pinned by its SHA-256 checksum in
+`android/gradle/wrapper/gradle-wrapper.properties`.
 
 Examples of setting `JAVA_HOME` persistently:
 
@@ -157,7 +158,7 @@ need to run `gradlew --stop` once so Gradle re-detects the compiler.
 - Android resource shrinking remains disabled until runtime-only resource
   references have been checked. This setting does not disable DEX code shrinking.
 - `android/app/proguard-rules.pro` keeps Capacitor annotation types used
-  through reflection in Capacitor 8.4.3. Do not broadly keep the entire app,
+  through reflection by the Capacitor bridge. Do not broadly keep the entire app,
   Capacitor, or AndroidX packages, as this would defeat R8 optimization.
 
 The release script requires an R8 `mapping.txt` and saves a versioned copy
@@ -176,8 +177,8 @@ unzip -p artifacts/android/calculator-comrade-VERSION-VERSION_CODE.aab \
 have R8 disabled and will not reveal reflection/annotation issues. In particular,
 verify Calculator startup, sounds/haptics, Settings, and Rate App / Share App.
 
-Google Play reserves previously uploaded version codes. This source snapshot is at `2.0.0-rc.1` / code `18`. Before uploading a newer
-AAB, increase to a versionCode not previously uploaded to Play Console (for
+Google Play reserves previously uploaded version codes. Before uploading a
+newer AAB, increase to a versionCode not previously uploaded to Play Console (for
 example via `npm version prerelease --preid=rc`).
 
 ## Local DEX optimization analysis (optional)
