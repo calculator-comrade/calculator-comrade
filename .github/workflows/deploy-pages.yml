@@ -95,7 +95,8 @@ jobs:
           fi
 
           mkdir -p "$target/site" "$target/.github/workflows"
-          rsync -a --delete dist/pages/ "$target/site/"
+          rsync -a --checksum --delete dist/pages/ "$target/site/"
+          diff -qr dist/pages/ "$target/site/"
           cp .github/pages-deployment/deploy-pages.yml "$target/.github/workflows/deploy-pages.yml"
 
           git -C "$target" config user.name 'github-actions[bot]'
