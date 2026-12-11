@@ -52,7 +52,7 @@ export function CalculatorButton({
             tabIndex={-1}
             aria-label={ariaLabel}
             onPointerDown={(event) => {
-                if (!isPrimaryPointer(event)) {
+                if (event.pointerType === "mouse" && event.button !== 0) {
                     return;
                 }
 
@@ -98,7 +98,11 @@ export function CalculatorButton({
                 activePointerIdRef.current = null;
                 releaseButton();
             }}
-            onLostPointerCapture={() => {
+            onLostPointerCapture={(event) => {
+                if (event.pointerId !== activePointerIdRef.current) {
+                    return;
+                }
+
                 activePointerIdRef.current = null;
                 releaseButton();
             }}
@@ -120,19 +124,6 @@ export function CalculatorButton({
             />
         </button>
     );
-}
-
-// noinspection DuplicatedCode
-function isPrimaryPointer(event: React.PointerEvent<HTMLButtonElement>): boolean {
-    if (!event.isPrimary) {
-        return false;
-    }
-
-    if (event.pointerType === "mouse") {
-        return event.button === 0;
-    }
-
-    return true;
 }
 
 function isPointerInsideElement(

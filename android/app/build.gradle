@@ -50,8 +50,8 @@ android {
         applicationId "ru.robotmitya.comrade"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 28
-        versionName "2.0.2-rc.1"
+        versionCode 29
+        versionName "2.0.2-rc.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
