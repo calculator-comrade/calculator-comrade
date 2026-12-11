@@ -43,6 +43,7 @@
     --settings-dialog-header-fontcolor: var(--settings-primary-color);
     --settings-option-fontcolor: var(--settings-primary-color);
     --settings-value-fontcolor: rgb(138 138 138);
+    --settings-warning-fontcolor: #8a6300;
     --settings-toggle-active-color: var(--settings-primary-color);
 
     --settings-back-button-hover-background: rgb(23 32 42 / 14%);
@@ -323,6 +324,42 @@
 .settings-row__description {
     font-size: 0.88em;
     line-height: 1.35;
+}
+
+.settings-row__text[data-warning-visible] {
+    --settings-warning-height: 1.5em;
+
+    transition: transform 180ms ease;
+}
+
+.settings-row__text[data-warning-visible="false"] {
+    /* Center the title while retaining the warning's layout space. */
+    transform: translateY(calc(var(--settings-warning-height) / 2));
+}
+
+.settings-row__description--warning {
+    margin-top: 0;
+
+    color: var(--settings-warning-fontcolor);
+    font-size: 1em;
+    line-height: var(--settings-warning-height);
+    white-space: nowrap;
+
+    opacity: 1;
+    transition: opacity 140ms ease 40ms;
+}
+
+.settings-row__description--warning[aria-hidden="true"] {
+    opacity: 0;
+    transition: opacity 100ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .settings-row__text[data-warning-visible],
+    .settings-row__description--warning,
+    .settings-row__description--warning[aria-hidden="true"] {
+        transition: none;
+    }
 }
 
 .settings-row__value {

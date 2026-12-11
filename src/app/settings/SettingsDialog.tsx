@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { CalculatorAppActions } from "../../platforms/calculatorAppActions.ts";
 import type { CalculatorAppSettings } from "./calculatorAppSettings.ts";
 
@@ -193,7 +193,7 @@ export function SettingsDialog({
                     <div className="settings-group" aria-label="Feedback settings">
                         <SettingSwitch
                             title="Sound"
-                            // description="Play calculator button sounds."
+                            enabledWarning="Bluetooth may delay sound"
                             checked={settings.soundEnabled}
                             onChange={(enabled) =>
                                 runWithTapFeedback(() => onSoundEnabledChange(enabled))
@@ -203,7 +203,6 @@ export function SettingsDialog({
                         <div hidden={!vibrationAvailable}>
                             <SettingSwitch
                                 title="Vibration"
-                                // description="Use short haptic feedback on supported devices."
                                 checked={settings.vibrationEnabled}
                                 onChange={(enabled) =>
                                     runWithTapFeedback(() => onVibrationEnabledChange(enabled))
@@ -293,20 +292,38 @@ function SettingsChevronRightIcon() {
 
 interface SettingSwitchProps {
     title: string;
-    description?: string;
+    enabledWarning?: string;
     checked: boolean;
     onChange: (checked: boolean) => void;
 }
 
-function SettingSwitch({ title, checked, onChange }: SettingSwitchProps) {
+function SettingSwitch({ title, enabledWarning, checked, onChange }: SettingSwitchProps) {
+    const warningId = useId();
+
     return (
         <label className="settings-row settings-row--switch">
-            <span className="settings-row__title">{title}</span>
+            <span
+                className="settings-row__text"
+                data-warning-visible={enabledWarning ? checked : undefined}
+            >
+                <span className="settings-row__title">{title}</span>
+                {enabledWarning && (
+                    <span
+                        id={warningId}
+                        className="settings-row__description settings-row__description--warning"
+                        aria-hidden={!checked}
+                    >
+                        {enabledWarning}
+                    </span>
+                )}
+            </span>
 
             <span className="settings-switch-control">
                 <input
                     className="settings-switch"
                     type="checkbox"
+                    aria-label={title}
+                    aria-describedby={checked && enabledWarning ? warningId : undefined}
                     checked={checked}
                     onChange={(event) => onChange(event.target.checked)}
                 />
