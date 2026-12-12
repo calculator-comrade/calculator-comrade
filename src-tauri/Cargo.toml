@@ -23,5 +23,5 @@ serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
 tauri = { version = "2.11.2", features = [] }
 tauri-plugin-log = "2"
-rodio = { version = "0.20.1", default-features = false, features = ["wav"] }
+rodio = { version = "0.23.0", default-features = false, features = ["wav"] }
 tauri-plugin-opener = "2"
