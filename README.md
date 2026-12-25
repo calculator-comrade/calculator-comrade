@@ -119,8 +119,8 @@ Node.js 24 or newer is required by the frontend toolchain.
 If an older Node.js version is selected on the machine, switch to Node.js 24
 or newer before running `npm ci`.
 
-The desktop build also requires Rust and Cargo. Install them with `rustup` if
-they are not already available on the host machine.
+The desktop build also requires Rust 1.92 or newer and Cargo. Install them with
+`rustup` if they are not already available on the host machine.
 
 ### Web development and preview
 
