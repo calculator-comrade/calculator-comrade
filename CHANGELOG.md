@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.3
+
+* Updated dependencies to address known security vulnerabilities.
+
 ## 2.0.2
 
 * Added a warning about potential Bluetooth audio latency when sound is enabled.
